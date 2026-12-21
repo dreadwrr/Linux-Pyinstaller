@@ -14,10 +14,10 @@ python -m pip install --upgrade pip <br>
 pip install -r requirements.txt <br>
 pip install pyinstaller <br>
 
-with the pyinstaller main.spec: python3 -m PyInstaller --clean --noconfirm main.spec <br><br>
-if not using the pyinstaller main.spec <br>
+with main.spec: python3 -m PyInstaller --clean --noconfirm main.spec <br><br>
+or <br>
 python3 -m PyInstaller --onedir --clean --strip main.py <br>
-this will make a main.spec that you can set console=True and strip=True or just use the pyinstaller spec from this repo <br>
+this will make a main.spec that you can set console=True and strip=True <br>
 
 
 deactivate <br><br>
