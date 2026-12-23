@@ -1,4 +1,7 @@
-After pyinstaller build an appimage can be made 
+After building with pyinstaller an appimage can be made for consistency use 6.8.0-pyinstaller release <br>
+other rename app_image="/usr/local/recentchanges/Linux_file_search_app_with_hybrid_analysis-x86_64.AppImage"
+has to be renamed to app_image="/usr/local/recentchanges/Recentchanges-x86_64.AppImage" <br><br>
+in both of the launchers in /usr/local/recentchanges/recentchanges and set_recent_helper <br><br>
 Note: In the process of posting 6.8.0 with support for appimage build <br><br>
 
 first check app install is owned by guest: chown guest:users /usr/local/recentchanges <br>
