@@ -1,5 +1,5 @@
 After building with pyinstaller an appimage can be made for consistency use 6.8.0-pyinstaller release <br>
-otherwise rename app_image="/usr/local/recentchanges/Linux_file_search_app_with_hybrid_analysis-x86_64.AppImage" <br>
+otherwise if using the main release rename app_image="/usr/local/recentchanges/Linux_file_search_app_with_hybrid_analysis-x86_64.AppImage" <br>
 to <br>
 app_image="/usr/local/recentchanges/Recentchanges-x86_64.AppImage" <br><br>
 in both of the launchers in /usr/local/recentchanges/recentchanges and set_recent_helper <br><br>
