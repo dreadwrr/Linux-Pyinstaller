@@ -6,6 +6,8 @@ in both of the launchers in /usr/local/recentchanges/recentchanges and set_recen
 Then follow instructions in AppImage/ section in repo <br><br>
 Note: Above is for the appimage build and the main release should be used. <br><br>
 
+# Instructions
+
 first check app install is owned by guest: chown guest:users /usr/local/recentchanges <br>
 
 As well ensure in clean environment recommend using always fresh mode. This is to avoid conflicts <br>
