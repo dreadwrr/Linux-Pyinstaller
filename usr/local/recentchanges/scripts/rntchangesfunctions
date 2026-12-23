@@ -1,0 +1,287 @@
+#!/bin/sh
+#   Developer buddy 6.8 core                                               12/22/2026
+# gpg 1.4.23 and gpg-agent 2.1.11
+# in /opt/developerbuddy/recentchanges start daemon
+#if ! gpg-connect-agent /bye >/dev/null 2>&1; then
+#    green "Starting gpg-agent..."
+#    eval "$(gpg-agent --daemon)"
+#    AGENT_PID=$(pgrep -u root -n gpg-agent)
+#    export GPG_TTY=$(tty)
+#    export GPG_AGENT_INFO=/root/.gnupg/S.gpg-agent:0:1
+#fi
+# optionally kill daemon after
+#if [ -n "$AGENT_PID" ]; then kill "$AGENT_PID"; fi
+#
+#if which expect > /dev/null 2>&1; then # is expect installed?
+#    echo "Use expect. And run the keygen file for 5.01. Remember to remove passphrase after from file."
+#else
+#    echo "Expect not installed."
+#fi
+#echo
+# manually
+#sudo su
+#gpg --gen-key
+#1
+#4096
+#0
+#y
+#John r
+#john.r@email.com     <---------   has to match recentchanges  email in config /opt/developerbuddy/recentchanges
+#na
+#O
+#echo "If using gpg 1.4 a key can be made by installing expect and running the keygen file. Then erase the passphrase you entered in the file from the file."
+#echo "In order for it to work with this script the keypair then has to be exported to root with:"
+#echo "gpg --export-secret-keys --armor email > key.asc"
+#echo "then sudo su and  as root"
+#echo  "gpg --import key.asc"
+#echo " gpg --edit-key email  . then set  True, 5, y, quit to trust the key"
+remove_gpg() {
+# local files=("$home_dir/recent.gpg" "$home_dir/ctimecache.gpg" "$home_dir"/systimeche*.gpg "$home_dir/flth.csv")  # home_dir would be .local/share/recentchanges
+# test -d "$home_dir" && find "$home_dir" -maxdepth 1 -type f -name '*.gpg' -exec sudo rm -f -- {} +
+# if [[ $USR == "root" ]]; then rm -f "${files[@]}" 2> /dev/null; else sudo rm -f "${files[@]}" 2> /dev/null; fi
+# rm -f "${files[@]}" 2> /dev/null
+for file in "$home_dir/recent.gpg" "$home_dir/ctimecache.gpg" "$home_dir"/systimeche*.gpg "$home_dir/flth.csv" ; do
+    [ -f "$file" ] || continue
+    rm -f "$file" 2> /dev/null
+done
+}
+generatekey() {
+    [ -z "$name" ] && echo "check config parse in setup_exports gpg name missing quitting" && exit 1
+    # 5.1 porteus   GPG 2.x+ generate key but if 5.01 may not have GPG2
+    local xopt=$(mktemp -d /tmp/tmpda.XXXXXX)
+    # if command -v gpg2 >/dev/null 2>&1 || gpg --version | grep -qiE "gnupg.*2|\(GnuPG\) 2"; then
+    if gpg --version | grep -qiE "gnupg.*2|\(GnuPG\) 2" ; then
+        read -sp "Enter passphrase for new GPG key: " p
+cat > $xopt/keyparams.conf <<EOF
+%echo Generating a GPG key
+Key-Type: RSA
+Key-Length: 4096
+Subkey-Type: RSA
+Subkey-Length: 4096
+Name-Real: $name
+Name-Email: $email
+Expire-Date: 0
+%commit
+%echo done
+EOF
+
+        printf '%s' "$p" | gpg --batch --pinentry-mode loopback --passphrase-fd 0 --generate-key $xopt/keyparams.conf
+        #if [[ "$USR" != "root" ]]; then
+        #    echo "Please enter password for root"
+        #    printf '%s' "$p" | "${cmd[@]}"  --batch --yes --pinentry-mode loopback --passphrase-fd 0 --export-secret-keys --armor $email > $xopt/key.asc
+        #    printf '%s' "$p" | sudo "${cmd[@]}"  --batch --yes --pinentry-mode loopback --passphrase-fd 0 --import $xopt/key.asc
+        #    shred -u $xopt/key.asc
+        #    printf "trust\n5\ny\nquit\n" | sudo "${cmd[@]}"  --command-fd 0 --edit-key $email
+        #fi
+
+        shred -u $xopt/keyparams.conf
+
+        test -d "$xopt" && rm -rf -- "$xopt"
+
+        [ -n "$home_dir" ] && [ "$home_dir" != "/" ] && remove_gpg  # [[ -n "$home_dir" && "$home_dir" != "/" ]] && remove_gpg
+
+        echo "GPG key generated for ${email}."
+    else
+        if which gpg > /dev/null 2>&1; then
+            if ! gpg --with-keygrip --list-secret-keys >/dev/null 2>&1; then
+                echo "Gpg 1.4 or outdated version installed please install gpg2. recommended."
+            else
+                echo "There was a problem finding gpg version in generatekey rntchangesfunctions"
+            fi
+        else
+            echo "gpg not installed Gpg 2 required to continue unable to generate key"
+        fi
+        exit 1
+    fi
+}
+start_user_agent() {
+local c=""
+if [ -f "$1" ]; then
+    c=$1
+elif [ -f "$2" ]; then
+    c=$2
+fi
+if [ -n "$c" ]; then
+    gpg --default-key $email --decrypt --dry-run $c 1> /dev/null
+else
+    gpg --local-user $email --output /dev/null --sign $3 1> /dev/null
+fi
+}
+setup_exports() {
+
+    [ "$1" = "gui" ] && { "$app_install"/main ; exit ; }
+    [ "$1" = "query" ] && { "$app_install"/rmain "$USR" "$PWD" query ; exit ; }
+    [ "$1" = "reset" ] && { "$app_install"/main "$USR" "$PWD" reset ; exit ; }
+
+    # pst_data cache_f dbtarget config_local config_copy
+    config_copy="config (copy).toml"
+    home_dir=""
+    tomlf=""
+
+    if [ -n "$HOME" ]; then
+        home_dir="$HOME"
+    else
+        h=$( awk -F: '$3 == 1000 {print $6}' /etc/passwd)
+        [ -n "$h" ] && home_dir="$h" || { [ "$USR" = "root" ] && home_dir=/root || home_dir=/home/$USR ; }
+    fi
+
+    if [ -n "$XDG_CONFIG_HOME" ]; then config_local="$XDG_CONFIG_HOME"/recentchanges ; else config_local="$home_dir"/.config/recentchanges ; fi
+    tomlf="$config_local/config.toml"
+    # json_file = config_local / "usrprofile.json"
+
+    # toml not found copy and load the default and is a good time to run first time depedency checks
+    # if its not there we know the default email
+    # echo "Unable to find config.toml config file in $config_local" # alternative feedback if the default config is not there 
+    if [ ! -f "$tomlf" ]; then mkdir --parents "$config_local" ; config_default="$app_install/config/$config_copy" ; [ -f "$config_default" ] && cp "$config_default" "$tomlf" || { [ ! -f "$config_default" ] && echo "No default configuration found at $config_default" ; exit 1 ; } ; fi
+
+    # output=$( python3 "$app_install"/src/get_exports.py $USR $1) ; res=$?
+    # # sets emaill name dspEDITOR dspPATH for /opt/developerbuddy/recentchanges and some exports home_dir lclhome tomlf LAUNCHED_NON_ROOT XDG_CONFIG_HOME
+    #if [ "$res" -ne 0 ]; then
+    #    if [ "$res" -eq 3 ]; then
+    #        echo "no key found"  # if there is a .gpg in /home/guest/.local/share/recentchanges but now there isnt a gpg key generatekey will clear it the .gpg
+    #    elif [ "$res" -eq 4 ]; then
+    #        echo "inappropriate ioctl or no pinentry." ; echo "if having problems run recentchanges reset" && exit 4
+    #    elif [ "$res" -eq 7 ]; then 
+    #        echo "bad passphrase" && exit 7
+    #    elif [ "$res" -eq 2 ]; then
+    #        echo "failed to start user gpg agent" && exit 2
+    #    else
+    #        echo "failed to setup environment from $app_install/src/get_exports.py" && exit $res
+    #    fi
+    #fi
+    # eval "$output"
+    LAUNCHED_NON_ROOT=$USR
+    CMD_LINE="1"
+    checkxdg "$XDG_RUNTIME_DIR" $USR
+
+    # result=$(awk -F'"' '/^(email|name)[[:space:]]*=/ {print $2; if (/^name/) exit}' "$tomlf")
+#IFS='
+#'
+    #set -f
+    #set -- $result
+    #email=$1
+    #name=$2
+    #unset IFS
+    # or
+    #email=$(printf '%s\n' "$result" | awk 'NR==1')
+    #name=$(printf '%s\n' "$result" | awk 'NR==2')
+
+    #
+    #email=$( grep -Fm 1 "email = " "$tomlf" | awk -F'"' '{print $2}')
+    #name=$( grep -Fm 1 "name = " "$tomlf" | awk -F'"' '{print $2}')
+    # or
+    while IFS= read -r x || [ -n "$x" ]; do
+        # [[ -z "$x" || "$x" == \#* || "$x" == \[* ]] && continue  # || "$x" == [[:space:]]* # skip unnecessary lines
+        case "$x" in
+            ''|\#*|\[* ) continue ;;
+            email*) email=${x#*\"}; email=${email%%\"*} ;;
+            name*) name=${x#*\"}; name=${name%%\"*} ; break ;;
+            #dspEDITOR*) dspEDITOR=${x#*\"}; dspEDITOR=${dspEDITOR%%\"*} ;;
+            #dspPATH*)   dspPATH=${x#*\"}; dspPATH=${dspPATH%%\"*} ;;
+        esac
+    done < $tomlf
+
+    pst_data="$home_dir/.local/share/recentchanges"
+    home_dir=$pst_data  # change to this for recentchanges reset for removing persistent data
+
+    if ! gpg --list-keys | grep -q $email; then generatekey ; fi  # setup key pair for user
+
+    # mkdir --parents $pst_data
+    cache_f="$pst_data/ctimecache.gpg"
+    dbtarget="$pst_data/recent.gpg"
+
+    start_user_agent $cache_f $dbtarget $tomlf || exit $?  # Warm the user gpg agent for root to prevent inappropriate ioctl for device in case pinentry tty or curses is used
+}
+checkxdg() {
+if [ -z "$1" ]; then
+    id=$(id -u $2)
+    dir="/run/user/$id"
+    dir_st=$(stat -c '%u' "$dir" 2>/dev/null)
+    if [ "$id" -eq 0 ] && [ "$dir_st" != 0 ] || [ -z "$dir_st" ]; then
+        dir="/tmp/recentchanges-$id"
+        mkdir --parents $dir
+    fi
+    export XDG_RUNTIME_DIR=$dir
+fi
+}
+getusr() {
+DEFAULT_USER="$SUDO_USER" ; [ -z "$DEFAULT_USER" ] && DEFAULT_USER=$( awk -F: '$3 == 1000 {print $1}' /etc/passwd)  # 1000 # above would be blank in ran as root
+read -rp "Enter default username [$DEFAULT_USER]: " USR ; [ -z "$USR" ] && USR=$DEFAULT_USER
+if  ! id $USR >/dev/null 2>&1 || [ -z "$USR" ]; then
+    echo "user: $USR not found"; echo "set default user ln 202" ; exit 1
+else
+    echo "setting default user to $USR"
+    sed -i "s/^DEFAULT_USER=\"\"/DEFAULT_USER=\"$USR\"/" "$app_install"/recentchanges  # known value to new
+    # sed -i "0,/USR=\"\"/s//USR=\"$USR\"/" /opt/developerbuddy/recentchanges  # first empty occurence
+fi
+}
+run_cmd() {
+    #if [ -z "$LAUNCHED_NON_ROOT" ] && [ "$isporteus" == "false" ]; then 
+    #    DBUS_SESSION_BUS_ADDRESS=""
+    #if [ -z "$DBUS_SESSION_BUS_ADDRESS" ]; then
+    #    id=$(id -u $USR)
+    #    if [ -S "/run/user/$id/bus" ]; then
+    #        env DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$id/bus"
+    #    fi
+    #fi
+    # DBUS_SESSION_BUS_ADDRESS="$DBUS_SESSION_BUS_ADDRESS" \
+    sudo -u "$USR" env \
+        XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR" \
+        "$@"
+}
+display() {
+locale=$1
+id=""
+# d
+if [ -n "$locale" && "$dspEDITOR" != "false" ]; then
+    if [ -n "$dspPATH" ]; then [ ! -e "$dspPATH" ] && { echo "dspPATH setting invalid - $dspPATH not found" >&2 ; return 1 ; } ; run_cmd "$dspPATH" "$locale" && return ; echo "Error: Failed to open $locale with $dspPATH" >&2 ; return 1 ; fi
+    [ -z "$dspEDITOR" ] && return 1  # [ -n "$dspEDITOR" ] && [ "$dspEDITOR" != "xed" ] && [ "$dspEDITOR" != "featherpad" ] && echo "$dspEDITOR chosen if using other editor please specify dspPATH" && return 1 || { [ -z "$dspEDITOR" ] && return 1 ; } # original
+    editor_path=$( which "$dspEDITOR" 2> /dev/null)
+    if [[ -n "$editor_path" ]]; then
+        test -e "$editor_path" && run_cmd "$editor_path" $locale && return || { ! test -e "$editor_path" && echo couldnt launch $dspEDITOR at "$editor_path" ; }
+    else
+        # ubuntu gedit. gnome can be xdg-open
+        editors="mouse xed featherpad gedit geany zed subl kate gnome-text-editor xdg-open"
+        for editor in $editors; do
+            [ "$editor" = "$default" ] && continue
+            # avoid delay with debus if root as it uses sudo -u
+            if [ "$editor" = "xdg-open" ] && [ -z "$LAUNCHED_NON_ROOT" ]; then continue ; fi
+            if [ $(which $editor 2>/dev/null | wc -l) -ne 0 ]; then  # if command -v "$editor" >/dev/null 2>&1; then
+                run $editor $locale && return ; echo "Attempted to open $editor and returned non zero. set dspEDITOR in /opt/developerbuddy/recentchanges"
+            fi
+        done
+        if [ -e /usr/bin/$dspEDITOR ]; then run_cmd /usr/bin/$dspEDITOR $locale && return ; echo "Error: Detected and failed to open /usr/bin/$dspEDITOR" ; fi
+        echo couldnt find $dspEDITOR in path or in default /usr/bin please specify dspEDITOR or dspPATH: $tomlf
+    fi
+    return 1
+fi
+}
+# load text editor if user want to display as non root
+output_results() {
+    file_out="$XDG_RUNTIME_DIR"/file_output
+    if [ $res -eq 0 ]; then test -f $file_out && var=$( cat $file_out) && display "$var" ; fi  # test -f $file_out && rm $file_out
+    exit $res
+}
+updateconfig() {
+config_file="$1" ; option="$2" ; value="$3" ; set_to="true"
+[ ! -f $config_file ] && echo "Error unabled to locate configfile: $config_file and update setting" && exit 1
+[ "$value" = "true" ] && set_to="false"
+zz=$(grep -Fm1 "$option =" $config_file | cut -d'=' -f2 | tr -d ' ')
+if [ -n "$zz" ] && [ "$zz" != "$set_to" ]; then sed -i "s/^${option} = ${value}/${option} = ${set_to}/" $config_file ; fi
+echo "config file $config_file Sucessfully updated"
+}
+getpath() {
+# because it could be called by symlink resolve physical path ie so its not /usr/bin/
+source=$1
+while [ -L "$source" ]; do
+    dir=$(cd -P "$(dirname "$source")" && pwd)
+    source=$( readlink "$source")
+    case $source in
+        /*) ;;
+        *) source=$dir/$source ;;
+    esac
+done
+SCRIPT_PATH=$(cd "$(dirname "$source")" && pwd)  # /usr/local/bin
+}
+
+
