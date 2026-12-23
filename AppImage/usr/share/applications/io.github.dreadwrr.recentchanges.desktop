@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Name=Recentchanges
+Comment=Linux file search application with hybrid analysis
+Exec=main
+Icon=recent
+Type=Application
+Terminal=true
+Categories=Utility;FileTools;
+Name[en_US]=io.github.dreadwrr.recentchanges.desktop
+
