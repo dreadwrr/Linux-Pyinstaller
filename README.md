@@ -1,4 +1,4 @@
-12/22/2026 <br>
+12/22/2026 appimage<br>
 Using the main release with pyinstaller an appimage can be made. <br>
 with the main release rename app_image="/usr/local/recentchanges/Linux_file_search_app_with_hybrid_analysis-x86_64.AppImage" <br>
 to <br>
