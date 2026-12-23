@@ -1,7 +1,7 @@
 
 Copy the contents Documents, Licenses, Resources, _internal, config, scripts, src and main
 to
-Recentchanges.AppDir/usr/bin/
+./Recentchanges.AppDir/usr/bin/
 
 Download and run the appimagetool-x86_64.AppImage
 
