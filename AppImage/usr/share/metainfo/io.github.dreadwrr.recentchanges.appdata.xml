@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.dreadwrr.recentchanges</id>
+  
+  <name>Recentchanges</name>
+  <summary>Linux file search application with hybrid analysis</summary>
+  
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="io.github.dreadwrr">
+    <name>dreadwrr</name>
+  </developer>
+
+  <content_rating type="oars-1.1"/>
+  <url type="homepage">https://github.com/dreadwrr/Recentchanges-Linux</url>
+  <description>
+    <p>
+      Build a system profile to compare during hybrid analysis as well as scan independently with system index scan. A built in filter filter.toml can be applied using the filtered button/option to make searching for files easier. Find the cache files or system files to find out what is important and what is not.
+    </p>
+  </description>
+  
+  <launchable type="desktop-id">io.github.dreadwrr.recentchanges.desktop</launchable>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://i.imgur.com/8mQo1ms.png</image>
+    </screenshot>
+  </screenshots>
+</component>
