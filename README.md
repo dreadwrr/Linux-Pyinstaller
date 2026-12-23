@@ -1,3 +1,4 @@
+After pyinstaller build an appimage can be made 
 Note: In the process of posting 6.8.0 with support for appimage build <br><br>
 
 first check app install is owned by guest: chown guest:users /usr/local/recentchanges <br>
