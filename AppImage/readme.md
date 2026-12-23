@@ -13,3 +13,11 @@ the contents of Recentchanges.AppDir can be cloned from the repo or downloaded f
 this should put Recentchanges-x86_64.AppImage in the correct spot. Then: chown root:root Recentchanges-x86_64.AppImage
 The folders in /usr/local/recentchanges can then be removed except the Resources folder as it needs to load the icon and cant if its inside the appimage because it closes too quickly when running watchdog.
 
+also optionally the following can be added which just makes sure the appimage is named the same as app_image="/usr/local/recentchanges/Recentchanges-x86_64.AppImage"
+```
+/usr/local/recentchanges/recentchanges
+ln 19 [ "${1%.AppImage}" != "$1" ] && { echo "invalid appimage name has to be $app_image" ; exit 1 ; }
+
+/usr/local/recentchanges/set_recent_helper
+ln 11 [ "${1%.AppImage}" != "$1" ] && { echo "invalid appimage name has to be $app_image" ; exit 1 ; }
+```
