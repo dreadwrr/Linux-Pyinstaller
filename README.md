@@ -10,7 +10,7 @@ first check app install is owned by guest: chown guest:users /usr/local/recentch
 As well ensure in clean environment recommend using always fresh mode. This is to avoid conflicts <br>
 with pyinstaller failing to build <br>
 
-## Pyinstaller Linux qt recentchanges <br><br>
+## Pyinstaller Linux qt recentchanges
 
 cd /usr/local/recentchanges <br>
 python -m venv .venv <br>
