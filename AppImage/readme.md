@@ -10,7 +10,8 @@ ARCH=x86_64 /home/guest/Downloads/appimagetool-x86_64.AppImage /usr/local/recent
 
 the contents of Recentchanges.AppDir can be cloned from the repo or downloaded from the tar file in the pyinstaller release repo
 
-this should put Recentchanges-x86_64.AppImage in the correct spot. Then: chown root:root Recentchanges-x86_64.AppImage
+this should put Recentchanges-x86_64.AppImage in the correct spot. Then: chown root:root Recentchanges-x86_64.AppImage <br>
+also chown root:root /usr/local/recentchanges <br>
 The folders in /usr/local/recentchanges can then be removed except the Resources folder as it needs to load the icon and cant if its inside the appimage because it closes too quickly when running watchdog.
 
 also optionally the following can be added which just makes sure the appimage is named the same as app_image="/usr/local/recentchanges/Recentchanges-x86_64.AppImage"
