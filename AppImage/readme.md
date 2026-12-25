@@ -8,7 +8,7 @@ Download and run the appimagetool-x86_64.AppImage
 cd /usr/local/recentchanges <br>
 ARCH=x86_64 /home/guest/Downloads/appimagetool-x86_64.AppImage /usr/local/recentchanges/Recentchanges.AppDir/
 
-the contents of Recentchanges.AppDir can be cloned from the repo or downloaded from the tar file in the pyinstaller release repo
+the contents of Recentchanges.AppDir can be cloned from the repo or downloaded from the Recentchanges.AppDir.tar.gz file in the pyinstaller release repo
 
 this should put Recentchanges-x86_64.AppImage in the correct spot. Then: chown root:root Recentchanges-x86_64.AppImage <br>
 also chown root:root /usr/local/recentchanges <br>
