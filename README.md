@@ -79,6 +79,9 @@ nuitka main.py --mode=standalone --output-filename=main --enable-plugin='pyside6
 create a symlink to the executable in app install in terminal: <br>
 ln -s ./main.dist/main main <br><br>
 
+## Additional findings
+If when trying to run the pyinstall build it cannot find a library it means something from the system prevented it from following and importing it properly. This happens when there are conflicts and it wrongly believes the package isnt needed so a build should be done on a clean system. <br><br>
+Missing libraries can be copied from .venv/Lib/site-packages into _internal <br>
 
 ![Alt text](https://i.imgur.com/xK10DuX.png) <br>
 ![Alt text](https://i.imgur.com/3dXwKzW.png)<br><br>
