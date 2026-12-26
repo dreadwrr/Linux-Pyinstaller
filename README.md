@@ -81,7 +81,7 @@ ln -s ./main.dist/main main <br><br>
 
 ## Additional findings
 If when trying to run the pyinstall build it cannot find a library it means something from the system prevented it from following and importing it properly. This happens when there are conflicts and it wrongly believes the package isnt needed so a build should be done on a clean system. <br><br>
-Missing libraries can be copied from .venv/Lib/site-packages into _internal <br><br>
+Missing libraries can be copied from .venv/lib/python3.13/site-packages into _internal <br><br>
 example libshiboken6.abi3.so.6.8 missing copy ./.venv/lib/python3.13/site-packages/shiboken6 to ./_internal/shiboken6 <br>
 or if it says libpyside6.abi3.so.6.8 missing copy ./.venv/lib/python3.13/site-packages/PySide6/libpyside6.abi3.so.6.8 ./_internal/PySide6 <br>
 or libQt6Multimedia.so.6 missing copy ./.venv/lib/python3.13/site-packages/PySide6/Qt/lib/libQt6Multimedia.so.6 ./_internal/PySide6  <br><br>
