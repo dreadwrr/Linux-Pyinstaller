@@ -19,9 +19,9 @@ also chown root:root /usr/local/recentchanges <br><br>
 The folders in /usr/local/recentchanges can then be removed except the Resources folder as it needs to load the icon and cant if its inside the appimage because it closes too quickly when running watchdog. <br><br>
 
 
-ensure app_image= is app_image="/usr/local/recentchanges/Recentchanges-x86_64.AppImage" <br>
+ensure app_image= is app_image="/usr/local/recentchanges/Recentchanges-x86_64.AppImage" in both launcher scripts <br>
 
-also optionally the following can be added which just makes sure the appimage is named properly. <br>
+also optionally the following can be added to the launchers which just makes sure the appimage is named properly. <br>
 ```
 /usr/local/recentchanges/recentchanges
 ln 19 [ "${1%.AppImage}" != "$1" ] && { echo "invalid appimage name has to be $app_image" ; exit 1 ; }
